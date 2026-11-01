@@ -1,4 +1,4 @@
-**Highway Reinforcement Learning Project**
+<h1 align="center"><strong>Highway RL Project</strong></h1>
 
 A reinforcement learning project exploring how AI agents learn to make driving decisions in a simulated highway environment.
 
