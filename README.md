@@ -2,13 +2,13 @@
 
 A reinforcement learning project exploring how AI agents learn to make driving decisions in a simulated highway environment.
 
-Project Overview
+**Project Overview**
 
 This project uses HighwayEnv, a simulation environment for autonomous driving and reinforcement learning.
 
 Our goal is to train and evaluate reinforcement learning agents, investigate different algorithms and strategies, and analyze their performance under various traffic conditions.
 
-Technologies
+**Technologies**
 
 Python — Main programming language
 
@@ -20,24 +20,24 @@ PyTorch — Deep learning framework
 
 Gymnasium — Reinforcement learning environment interface
 
-Getting Started
+**Getting Started**
 
-Install the required libraries:
+**Install the required libraries:**
 
 pip install highway-env stable-baselines3 matplotlib
 
-Run the environment:
+**Run the environment:**
 
 python explore.py
 
-Train a DQN agent:
+**Train a DQN agent:**
 
 python DQN.py
 
-Test the DQN agent:
+**Test the DQN agent:**
 
 python test_DQN.py
 
-Project Status
+**Project Status**
 
 Currently in development. 
