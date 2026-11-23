@@ -38,6 +38,12 @@ python DQN.py
 
 python test_DQN.py
 
+**Train a PPO baseline agent:**
+
+python PPO.py
+
+PPO uses the same default `highway-fast-v0` environment as DQN and saves its trained model to `models/ppo_baseline.zip`. PPO updates in batches of 1,024 environment steps, so training may run slightly beyond the requested 20,000 steps.
+
 **Project Status**
 
 Currently in development. 
