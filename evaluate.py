@@ -101,7 +101,13 @@ def parse_arguments():
         parser.error("--model-name cannot be just '.zip'")
 
     args.model_path = MODELS_DIR / f"{model_stem}.zip"
-    args.run_name = args.run_name or model_stem
+    # Automatically include traffic density in the result filename.
+    if args.run_name is None:
+        if args.vehicles_density is not None:
+            density_tag = str(args.vehicles_density).replace(".", "p")
+            args.run_name = f"{model_stem}_density_{density_tag}"
+        else:
+            args.run_name = model_stem
     filename_only(parser, args.run_name, "--run-name")
     args.episode_csv = RESULTS_DIR / f"{args.run_name}_episodes.csv"
     args.summary_csv = RESULTS_DIR / f"{args.run_name}_summary.csv"
@@ -231,6 +237,10 @@ def evaluate(model, env, episodes, first_seed, quiet=False):
             "algorithm": type(model).__name__.lower(),
             "episode": episode + 1,
             "seed": seed,
+            # Record the environment configuration for each episode.
+            "vehicles_density": env.unwrapped.config["vehicles_density"],
+            "vehicles_count": env.unwrapped.config["vehicles_count"],
+            "observation_shape": str(env.observation_space.shape),
             "reward": total_reward,
             "avg_speed_m_s": fmean(speeds),  # Mean step speed within this episode.
             "collision": int(crashed),
@@ -337,7 +347,13 @@ def main():
             raise ValueError("Action-space mismatch between model and evaluation environment")
 
         print(f"Evaluating {args.model_path.name} on {ENV_NAME}...")
+        print(f"Observation shape: {env.observation_space.shape}")
+        print(f"Vehicles count:    {env.unwrapped.config['vehicles_count']}")
+        print(f"Traffic density:   {env.unwrapped.config['vehicles_density']}")
         rows = evaluate(model, env, args.episodes, args.first_seed, args.quiet)
+        # Record the specific model used in each episode.
+        for row in rows:
+            row["model"] = args.model_path.name
         summary = summarize(args, env, rows)
     finally:
         env.close()
@@ -349,6 +365,9 @@ def main():
     print("\n--- Evaluation summary ---")
     print(f"Algorithm:         {summary['algorithm'].upper()}")
     print(f"Model:             {summary['model']}")
+    print(f"Traffic density:   {summary['vehicles_density']}")
+    print(f"Vehicles count:    {summary['vehicles_count']}")
+    print(f"Observation shape: {summary['observation_shape']}")
     print(f"Episodes:          {summary['episodes']}")
     print(f"Mean reward:       {summary['mean_reward']:.2f}")
     print(f"Mean speed:        {summary['mean_speed_m_s']:.2f} m/s")
