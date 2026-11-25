@@ -182,6 +182,11 @@ def evaluate(model, env, episodes, first_seed, quiet=False):
         right_lane_steps = 0
         slower_actions = 0
         lane_change_actions = 0
+
+        # Count actions that are unavailable in the current state.
+        invalid_action_count = 0
+        invalid_slower_count = 0
+
         last_actions = deque(maxlen=3)
         last_front_gap = None
         terminated = truncated = False
@@ -193,9 +198,21 @@ def evaluate(model, env, episodes, first_seed, quiet=False):
             action, _ = model.predict(obs, deterministic=True)
             action_id = int(action)
             action_name = action_names.get(action_id, str(action_id))
+
             last_actions.append(action_name)
             slower_actions += int(action_name == "SLOWER")
             lane_change_actions += int(action_name in ("LANE_LEFT", "LANE_RIGHT"))
+
+            # Check whether the selected action is currently available.
+            # Must happen BEFORE env.step().
+            available_actions = env.unwrapped.action_type.get_available_actions()
+
+            invalid = action_id not in available_actions
+            invalid_action_count += int(invalid)
+
+            # Specifically count unavailable SLOWER actions.
+            if invalid and action_name == "SLOWER":
+                invalid_slower_count += 1
 
             obs, reward, terminated, truncated, info = env.step(action_id)
             total_reward += float(reward)
@@ -231,6 +248,10 @@ def evaluate(model, env, episodes, first_seed, quiet=False):
             "front_gap_before_last_action_m": last_front_gap if last_front_gap is not None else "",
             "slower_action_count": slower_actions,
             "lane_change_action_count": lane_change_actions,
+
+            # Invalid action diagnostics
+            "invalid_action_count": invalid_action_count,
+            "invalid_slower_count": invalid_slower_count,
         }
         rows.append(row)
         if not quiet:
@@ -283,6 +304,18 @@ def summarize(args, env, rows):
         "other_lane_collision_count": crashes - right_lane_crashes,
         "slower_action_fraction": sum(r["slower_action_count"] for r in rows) / total_steps,
         "lane_change_action_fraction": sum(r["lane_change_action_count"] for r in rows) / total_steps,
+        "invalid_action_fraction": (
+            sum(r["invalid_action_count"] for r in rows) / total_steps
+        ),
+
+        "invalid_slower_fraction": (
+            sum(r["invalid_slower_count"] for r in rows) / total_steps
+        ),
+
+        "invalid_slower_among_slower": (
+            sum(r["invalid_slower_count"] for r in rows)
+            / max(1, sum(r["slower_action_count"] for r in rows))
+        ),
     }
 
 
@@ -321,8 +354,13 @@ def main():
     print(f"Mean speed:        {summary['mean_speed_m_s']:.2f} m/s")
     print(f"Collision rate:    {summary['collision_rate']:.1%} ({summary['collision_count']} crashes)")
     print(f"Completion rate:   {summary['completion_rate']:.1%}")
-    print(f"Right lane usage:  {summary['right_lane_step_fraction']:.1%} of steps")
     print(f"Right lane crashes: {summary['right_lane_collision_count']} / {summary['collision_count']}")
+    print(f"Right lane usage:  {summary['right_lane_step_fraction']:.1%} of steps")
+    # Invalid action diagnostics
+    print(f"Invalid actions:   {summary['invalid_action_fraction']:.1%}")
+    print(f"Invalid SLOWER:    {summary['invalid_slower_fraction']:.1%} of all steps")
+    print(f"Invalid SLOWER:    {summary['invalid_slower_among_slower']:.1%} of SLOWER actions")
+
     print(f"Results saved to:  {args.episode_csv} and {args.summary_csv}")
 
 
