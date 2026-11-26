@@ -5,6 +5,11 @@ Examples (run from the folder containing this file):
     python evaluate.py --algorithm dqn
     python evaluate.py --algorithm ppo --episodes 100 --first-seed 1000
     python evaluate.py --algorithm ppo --model-name ppo_baseline --render --episodes 5
+    python evaluate.py --algorithm ppo --model-name ppo_10x5_50k --obs-vehicles 10 --episodes 100 --first-seed 1000
+    python evaluate.py --algorithm ppo --model-name ppo_50k --vehicles-density 0.5 --quiet
+    python evaluate.py --algorithm ppo --model-name ppo_50k --vehicles-density 1.0 --quiet
+    python evaluate.py --algorithm ppo --model-name ppo_50k --vehicles-density 1.5 --quiet
+    
     python evaluate.py --algorithm ppo --episodes 100
 
 Future experiments can vary the observation size or traffic without editing code:
