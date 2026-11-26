@@ -50,6 +50,14 @@ def main():
         help="Allow replacing an existing saved model",
     )
 
+    # Number of vehicles included in the Kinematics observation.
+    parser.add_argument(
+        "--obs-vehicles",
+        type=int,
+        default=5,
+        help="Number of vehicles in the observation (default: 5)",
+    )
+
     # Read the command-line options and store their values in 'args'.
     # Examples: args.timesteps (int), args.model_name (str),
     #           args.overwrite (bool).
@@ -60,6 +68,9 @@ def main():
     # parser.error(...) displays the message and exits the program.
     if args.timesteps <= 0:
         parser.error("--timesteps must be positive")
+
+    if args.obs_vehicles <= 0:
+        parser.error("--obs-vehicles must be positive")
 
     # Only accept a filename, not a directory path. For example:
     #   Valid:   --model-name ppo_smoke
@@ -86,8 +97,16 @@ def main():
             "Use --model-name with a different name, or add --overwrite to replace it."
         )
 
-    # Same default 5x5 Kinematics observations and discrete actions as DQN.
-    env = gym.make(ENV_NAME)
+    # Configure the number of vehicles in the observation.
+    config = {
+        "observation": {
+            "type": "Kinematics",
+            "vehicles_count": args.obs_vehicles,
+        }
+    }
+
+    env = gym.make(ENV_NAME, config=config)
+    print(f"Observation shape: {env.observation_space.shape}")
 
     try:
         model = PPO(
