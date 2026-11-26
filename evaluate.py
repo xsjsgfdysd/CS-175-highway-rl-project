@@ -18,7 +18,7 @@ import argparse
 import csv
 from collections import deque
 from pathlib import Path
-from statistics import fmean
+from statistics import fmean, stdev
 
 import gymnasium as gym
 import highway_env  # Registers "highway-fast-v0" with Gymnasium
@@ -301,9 +301,26 @@ def summarize(args, env, rows):
         "observation_shape": str(env.observation_space.shape),
         "vehicles_count": env.unwrapped.config["vehicles_count"],
         "vehicles_density": env.unwrapped.config["vehicles_density"],
+        # Episode reward statistics.
         "mean_reward": fmean(row["reward"] for row in rows),
+        "std_reward": (
+            stdev(row["reward"] for row in rows)
+            if len(rows) > 1 else float("nan")
+        ),
+
+        # Average speed statistics across episodes.
         "mean_speed_m_s": fmean(row["avg_speed_m_s"] for row in rows),
+        "std_speed_m_s": (
+            stdev(row["avg_speed_m_s"] for row in rows)
+            if len(rows) > 1 else float("nan")
+        ),
+
+        # Episode duration statistics.
         "mean_episode_steps": fmean(row["steps"] for row in rows),
+        "std_episode_steps": (
+            stdev(row["steps"] for row in rows)
+            if len(rows) > 1 else float("nan")
+        ),
         "collision_count": crashes,
         "collision_rate": crashes / len(rows),
         "completion_count": completions,
@@ -370,7 +387,13 @@ def main():
     print(f"Observation shape: {summary['observation_shape']}")
     print(f"Episodes:          {summary['episodes']}")
     print(f"Mean reward:       {summary['mean_reward']:.2f}")
+    print(f"Std reward:        {summary['std_reward']:.2f}")
+
     print(f"Mean speed:        {summary['mean_speed_m_s']:.2f} m/s")
+    print(f"Std speed:         {summary['std_speed_m_s']:.2f} m/s")
+
+    print(f"Mean episode steps: {summary['mean_episode_steps']:.2f}")
+    print(f"Std episode steps:  {summary['std_episode_steps']:.2f}")
     print(f"Collision rate:    {summary['collision_rate']:.1%} ({summary['collision_count']} crashes)")
     print(f"Completion rate:   {summary['completion_rate']:.1%}")
     print(f"Right lane crashes: {summary['right_lane_collision_count']} / {summary['collision_count']}")
