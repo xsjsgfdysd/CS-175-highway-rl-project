@@ -63,8 +63,8 @@ def parse_arguments():
                         help="Algorithm used to train the saved model (default: ppo)")
     # Optional filename WITHOUT a folder path. Defaults to ppo_baseline or dqn_baseline.
     # Either "ppo_baseline" or "ppo_baseline.zip" is accepted.
-    parser.add_argument("--model-name", default=None,
-                        help="Model in models/ (default: <algorithm>_baseline.zip)")
+    parser.add_argument("--model-name", default="ppo_baseline.zip",
+                        help="Model in models/ (default: ppo_baseline.zip)")
     # Example: --episodes 5 for a quick run; omitted means 100 episodes.
     parser.add_argument("--episodes", type=int, default=100,
                         help="Number of evaluation episodes (default: 100)")
@@ -80,12 +80,12 @@ def parse_arguments():
 
     # Future experiments: only specify these if you want to OVERRIDE the defaults.
     # `--obs-vehicles 10` creates 10x5 observations; the model must expect 10x5.
-    parser.add_argument("--obs-vehicles", type=int, default=None,
+    parser.add_argument("--obs-vehicles", type=int, default=5,
                         help="Vehicles in the Kinematics observation (default: 5)")
     # These affect the test traffic. Set identically for fair DQN/PPO comparisons.
-    parser.add_argument("--vehicles-count", type=int, default=None,
+    parser.add_argument("--vehicles-count", type=int, default=20,
                         help="Number of other vehicles in the simulation (default: 20)")
-    parser.add_argument("--vehicles-density", type=float, default=None,
+    parser.add_argument("--vehicles-density", type=float, default=1.0,
                         help="HighwayEnv traffic density setting (default: 1.0)")
 
     # `--run-name ppo_heavy` saves results/ppo_heavy_episodes.csv and _summary.csv.
