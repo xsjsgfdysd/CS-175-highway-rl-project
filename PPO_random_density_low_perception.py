@@ -23,7 +23,7 @@ LOGS_DIR = ROOT / 'logs'
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--timesteps', type=int, default=100_000)
-    parser.add_argument('--perception-distance', type=float, default=100.0)
+    parser.add_argument('--perception-distance', type=float, default=120.0)
     parser.add_argument('--densities', type=float, nargs='+', default=[0.5, 1.0, 1.5])
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--model-name', default=None)
