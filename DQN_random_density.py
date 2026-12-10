@@ -1,0 +1,119 @@
+import argparse
+import csv
+import math
+from collections import Counter
+from pathlib import Path
+
+import gymnasium as gym
+import highway_env  #  Registers highway-fast-v0.
+import numpy as np
+from stable_baselines3 import DQN
+from random_density_wrapper import RandomDensityWrapper
+
+ROOT = Path(__file__).resolve().parent
+ENV_NAME = "highway-fast-v0"
+MODELS_DIR = ROOT / "models"
+LOGS_DIR = ROOT / "logs"
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Train PPO with a fresh random traffic density every episode"
+    )
+    parser.add_argument("--timesteps", type=int, default=50_000)
+    parser.add_argument("--model-name", default="ppo_random_density")
+    parser.add_argument("--obs-vehicles", type=int, default=5,
+                        help="Vehicles in Kinematics observation: 5 -> 5x5, 10 -> 10x5")
+    parser.add_argument("--densities", type=float, nargs="+", default=[0.5, 1.0, 1.5],
+                        help="Densities to sample with equal probability (default: 0.5 1.0 1.5)")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--overwrite", action="store_true",
+                        help="Allow replacing an existing saved model")
+    args = parser.parse_args()
+
+    if args.timesteps <= 0:
+        parser.error("--timesteps must be positive")
+    if args.obs_vehicles <= 0:
+        parser.error("--obs-vehicles must be positive")
+    if args.seed < 0:
+        parser.error("--seed must be nonnegative")
+    if any(not math.isfinite(d) or d <= 0 for d in args.densities):
+        parser.error("Every value in --densities must be positive and finite")
+    if len(set(args.densities)) != len(args.densities):
+        parser.error("--densities must not contain duplicates")
+    if (not args.model_name or args.model_name in (".", "..")
+            or Path(args.model_name).name != args.model_name):
+        parser.error("--model-name must be a filename, not a folder path")
+
+    filename = (args.model_name if args.model_name.endswith(".zip")
+                else f"{args.model_name}.zip")
+    if filename == ".zip":
+        parser.error("--model-name cannot be just '.zip'")
+    args.model_path = MODELS_DIR / filename
+    args.log_path = LOGS_DIR / f"{filename[:-4]}_density_schedule.csv"
+    if args.model_path.exists() and not args.overwrite:
+        parser.error(
+            f"Model already exists: {args.model_path}. Choose a different "
+            "--model-name, or use --overwrite."
+        )
+    return args
+
+def main():
+    args = parse_args()
+
+    # Keep the baseline environment, reward function, and PPO hyperparameters.
+    config = {
+        "observation": {
+            "type": "Kinematics",
+            "vehicles_count": args.obs_vehicles,
+        }
+    }
+    base_env = gym.make(ENV_NAME, config=config)
+    env = RandomDensityWrapper(base_env, densities=args.densities, seed=args.seed)
+
+    print(f"Observation shape: {env.observation_space.shape}")
+    print(f"Random episode densities: {args.densities}")
+    print(f"Training timesteps: {args.timesteps}")
+
+    try:
+        model = DQN(
+            "MlpPolicy",
+            env,
+            policy_kwargs=dict(net_arch=[256, 256]),
+            learning_rate=5e-4,
+            buffer_size=100000,
+            learning_starts=200,
+            batch_size=32,
+            gamma=0.8,
+            train_freq=1,
+            gradient_steps=1,
+            target_update_interval=1000,
+            verbose=1,
+            seed=42,
+            tensorboard_log="./logs/tensorboard/"
+        )
+        model.learn(total_timesteps=args.timesteps)
+
+        MODELS_DIR.mkdir(parents=True, exist_ok=True)
+        model.save(str(args.model_path))
+
+        # Save the actual sequence of densities selected at episode resets.
+        LOGS_DIR.mkdir(parents=True, exist_ok=True)
+        with args.log_path.open("w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(["episode", "vehicles_density"])
+            for episode, density in enumerate(env.density_history, start=1):
+                writer.writerow([episode, density])
+
+        counts = Counter(env.density_history)
+        print("\nTraining complete!")
+        print(f"Model saved to: {args.model_path}")
+        print(f"Density schedule saved to: {args.log_path}")
+        print(f"Episodes started: {len(env.density_history)}")
+        for density in sorted(args.densities):
+            print(f"  Density {density:.1f}: {counts[density]} episodes")
+    finally:
+        env.close()
+
+
+if __name__ == "__main__":
+    main()
