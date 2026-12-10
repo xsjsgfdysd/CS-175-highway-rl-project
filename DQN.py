@@ -31,7 +31,6 @@ def parse_arguments():
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        default="store_false",
         help="Allow replacing an existing saved model",
     )
 
@@ -89,7 +88,7 @@ def main():
     # default vehicle density = 1.0
     env = gym.make("highway-fast-v0", config=config)
     # to monitor the model stats throughout training process
-    env = common.monitor.Monitor(env, filename="logs/dqn_5vehicles")
+    env = common.monitor.Monitor(env, filename="logs/dqn_" + args.obs_vehicles + "_vehicles")
 
     print(env.observation_space)
     print(env.action_space)
@@ -113,7 +112,7 @@ def main():
     )
 
     model.learn(args.timesteps, progress_bar=True)
-    model.save("DQN_fixed_density_" + str(args.obs_vehicles) + "_vehicle_model")
+    model.save(args.model_name)
     env.close()
 
 
