@@ -31,7 +31,6 @@ def parse_arguments():
     parser.add_argument(
         "--overwrite",
         action="store_true",
-        default="store_false",
         help="Allow replacing an existing saved model",
     )
 
@@ -41,6 +40,13 @@ def parse_arguments():
         type=int,
         default=5,
         help="Number of vehicles in the observation (default: 5)",
+    )
+
+    parser.add_argument(
+        "--density",
+        type=float,
+        default=1.0,
+        help="Vehicle traffic density (default: 1.0)"
     )
 
     args = parser.parse_args()
@@ -70,11 +76,19 @@ def main():
     #   ppo_smoke     -> ppo_smoke.zip
     #   ppo_smoke.zip -> ppo_smoke.zip
     filename = args.model_name if args.model_name.endswith(".zip") else f"{args.model_name}.zip"
-    
+
+    config = {
+            "observation": {
+                "type": "Kinematics",
+                "vehicles_count": args.obs_vehicles,
+            },
+            "vehicles_count":50,
+            "vehicles_density":args.density
+        }
     # default vehicle density = 1.0
-    env = gym.make("highway-fast-v0", config={"vehicles_count":args.obs_vehicles})
+    env = gym.make("highway-fast-v0", config=config)
     # to monitor the model stats throughout training process
-    env = common.monitor.Monitor(env, filename="logs/dqn_5vehicles")
+    env = common.monitor.Monitor(env, filename="logs/dqn_" + args.obs_vehicles + "_vehicles")
 
     print(env.observation_space)
     print(env.action_space)
@@ -98,7 +112,7 @@ def main():
     )
 
     model.learn(args.timesteps, progress_bar=True)
-    model.save("DQN_fixed_density_" + str(args.obs_vehicles) + "_vehicle_model")
+    model.save(args.model_name)
     env.close()
 
 
