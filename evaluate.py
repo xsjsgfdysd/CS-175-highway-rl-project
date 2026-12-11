@@ -23,10 +23,6 @@ Examples (run from the folder containing this file):
     python evaluate.py --algorithm ppo --model-name ppo_random_10x5_100k --vehicles-density 1.5 --obs-vehicles 10 --quiet
     python evaluate.py --algorithm ppo --episodes 100
 
-Future experiments can vary the observation size or traffic without editing code:
-    python evaluate.py --algorithm ppo --model-name ppo_large_obs --obs-vehicles 10
-    python evaluate.py --algorithm ppo --vehicles-count 35 --run-name ppo_heavy
-
 IMPORTANT: An observation-size override must match how the model was TRAINED.
 """
 
