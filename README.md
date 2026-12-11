@@ -73,7 +73,7 @@ The following files are currently in the repository root:
 | `PPO.py` | Trains a PPO model with a fixed traffic density. |
 | `PPO_random_density.py` | Trains a PPO model using a randomized traffic density each episode. |
 | `random_density_wrapper.py` | Randomly selects traffic density during environment resets. |
-| `evaluate.py` | Evaluates trained PPO or DQN models and CSV results. |
+| `evaluate.py` | Evaluates trained PPO or DQN models and exports CSV results. |
 | `test_DQN.py` | Runs a pretrained DQN agent in the highway simulation. |
 | `test_PPO.py` | Runs a pretrained PPO agent in the highway simulation. |
 | `create_graphs.py` | Plots episode rewards from training Monitor logs. |
