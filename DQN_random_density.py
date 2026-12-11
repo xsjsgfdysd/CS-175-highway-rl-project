@@ -88,10 +88,14 @@ def main():
             gradient_steps=1,
             target_update_interval=1000,
             verbose=1,
-            seed=42,
+            seed=args.seed,
             tensorboard_log="./logs/tensorboard/"
         )
-        model.learn(total_timesteps=args.timesteps)
+        model.learn(
+            total_timesteps=args.timesteps,
+            progress_bar=True,
+            tb_log_name=args.model_name
+        )
 
         MODELS_DIR.mkdir(parents=True, exist_ok=True)
         model.save(str(args.model_path))

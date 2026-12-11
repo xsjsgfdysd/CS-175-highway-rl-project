@@ -88,7 +88,7 @@ def main():
     # default vehicle density = 1.0
     env = gym.make("highway-fast-v0", config=config)
     # to monitor the model stats throughout training process
-    env = common.monitor.Monitor(env, filename="logs/dqn_" + args.obs_vehicles + "_vehicles")
+    env = common.monitor.Monitor(env, filename="logs/dqn_" + str(args.obs_vehicles) + "_vehicles")
 
     print(env.observation_space)
     print(env.action_space)
