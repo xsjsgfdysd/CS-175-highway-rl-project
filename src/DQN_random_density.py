@@ -8,7 +8,7 @@ import gymnasium as gym
 import highway_env  #  Registers highway-fast-v0.
 import numpy as np
 from stable_baselines3 import DQN
-from random_density_wrapper import RandomDensityWrapper
+from src.random_density_wrapper import RandomDensityWrapper
 
 ROOT = Path(__file__).resolve().parent
 ENV_NAME = "highway-fast-v0"
