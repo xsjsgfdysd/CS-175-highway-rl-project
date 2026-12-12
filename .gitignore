@@ -6,7 +6,6 @@ venv/
 __pycache__/
 *.pyc
 
-
 # Training logs
 logs/
 runs/

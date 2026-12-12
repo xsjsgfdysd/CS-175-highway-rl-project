@@ -68,6 +68,13 @@ The following files are currently in the repository root:
 | File | Description |
 | --- | --- |
 | `README.md` | Project overview, usage instructions, and file descriptions. |
+| `project.ipynb` | A jupyter notebook that runs examples of each 
+
+
+The following files are currently in the ./src directory:
+
+| File | Description |
+| --- | --- |
 | `DQN.py` | Trains a DQN model with a fixed traffic density. |
 | `DQN_random_density.py` | Trains a DQN model using a randomized traffic density each episode. |
 | `PPO.py` | Trains a PPO model with a fixed traffic density. |
@@ -79,6 +86,21 @@ The following files are currently in the repository root:
 | `create_graphs.py` | Plots episode rewards from training Monitor logs. |
 | `explore.py` | Demonstrates highway driving with random actions. |
 | `explore_environment.py` | Prints environment observations, actions, configuration, and step results. |
+
+
+The following files are within the ./models directory. Pretrained models were included for project.ipynb to run properly.
+
+| File | Description |
+| --- | --- |
+| `dqn_baseline.zip` | dqn baseline model |
+| `dqn_fixed_5_vehicle.zip` | DQN model trained with a fixed traffic density and 5 observed vehicles |
+| `dqn_fixed_10_vehicle.zip` | DQN model trained with a fixed traffic density and 10 observed vehicles |
+| `dqn_random_5_vehicle.zip` | DQN model trained with a varied traffic density and 5 observed vehicles |
+| `dqn_random_10_vehicle.zip` | DQN model trained with a varied traffic density and 10 observed vehicles |
+| `ppo_fixed_5_vehicle.zip` | PPO model trained with a fixed traffic density and 5 observed vehicles |
+| `ppo_random_5_vehicle.zip` | PPO model trained with a varied traffic density and 5 observed vehicles |
+
+
 
 ## References
 

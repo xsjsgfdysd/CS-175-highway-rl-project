@@ -7,8 +7,6 @@ from stable_baselines3 import DQN
 # Used to save statistics to CSV
 from stable_baselines3 import common
 
-#model = DQN.load("models/dqn_baseline")
-
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
